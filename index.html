@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROT13 Cipher | Information Security</title>
+<style>
+:root{--bg:#0f1b2d;--bg2:#16263f;--card:#1c2f4d;--ink:#eef3fa;--mut:#a9b8d0;--line:#2f4568;--acc:#f2b705;--teal:#3fd0c0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",Tahoma,Arial,sans-serif}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;justify-content:space-between;align-items:center;padding:.8rem 6vw;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.02em}.logo span{color:var(--acc)}
+nav a{color:var(--mut);text-decoration:none;margin-right:1.1rem;font-size:.95rem}
+nav a:hover{color:var(--ink)}
+section{padding:4rem 6vw;max-width:1100px;margin:0 auto}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.1;margin:.5rem 0 1rem}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 .5rem}
+h3{margin:1.4rem 0 .3rem;font-size:1.1rem}
+p{max-width:70ch;color:var(--mut);margin:.5rem 0}
+.tag{color:var(--acc);font-weight:700;font-size:.9rem;letter-spacing:.08em}
+.btn,button{display:inline-block;background:var(--acc);color:#14213d;font:700 1rem inherit;font-family:inherit;border:0;border-radius:8px;padding:.7rem 1.3rem;cursor:pointer;text-decoration:none}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:hover,.btn:hover{filter:brightness(1.1)}
+#home{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;min-height:75vh}
+@media(max-width:800px){#home{grid-template-columns:1fr}}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.8rem;text-align:center}
+.hero-card .ic{font-size:2.4rem}
+.hero-card .mono{font:700 1.5rem Consolas,"Courier New",monospace;letter-spacing:.1em}
+.hero-card .arrow{color:var(--acc);margin:.6rem 0;font-size:.9rem;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem}
+.card h3{margin-top:0}.card p{margin:0}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:1.4rem;margin-top:1.2rem}
+label{display:block;font-weight:600;margin-bottom:.3rem}
+textarea{width:100%;min-height:7rem;padding:.8rem;font:1rem Consolas,"Courier New",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.formula{background:var(--bg);border-left:5px solid var(--acc);padding:.7rem 1rem;font:1.1rem Consolas,"Courier New",monospace;border-radius:6px;display:inline-block;margin:.4rem 0}
+.alpha{overflow-x:auto;margin:1rem 0}
+.alpha table{border-collapse:collapse;font:.95rem Consolas,monospace}
+.alpha td{width:2rem;height:2rem;text-align:center;border:1px solid var(--line)}
+.alpha tr:first-child td{background:var(--bg)}
+.alpha tr:last-child td{background:var(--teal);color:#0f1b2d;font-weight:700}
+ol,ul{color:var(--mut);max-width:70ch}li{margin:.3rem 0}
+.bars{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;align-items:end;height:130px;margin:1rem 0 1.6rem}
+.bar{background:var(--teal);position:relative;min-height:1px}
+.bar span{position:absolute;bottom:-1.25rem;left:0;right:0;text-align:center;font:.65rem Consolas,monospace;color:var(--mut)}
+.brute{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.brute div{display:grid;grid-template-columns:5.5rem 1fr;gap:.5rem;padding:.3rem .8rem;border-bottom:1px solid var(--line);font:.85rem Consolas,monospace;color:var(--mut)}
+.brute div.win{background:var(--acc);color:#14213d;font-weight:700}
+footer{text-align:center;padding:2rem 6vw;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="logo">ROT13<span>.</span></div>
+  <div>
+    <a href="#home">Home</a><a href="#encrypt">Encrypt / Decrypt</a><a href="#how">How It Works</a><a href="#attacks">Attacks</a><a href="#security">Countermeasures</a><a href="#applications">Applications</a>
+  </div>
+</nav>
+
+<section id="home">
+  <div>
+    <div class="tag">INFORMATION SECURITY PROJECT</div>
+    <h1>ROT13 Cipher Encryption System</h1>
+    <p>Explore how ROT13 works: the algorithm, its limitations, how it is attacked, and where it is still used. Try the live tool and attack lab below.</p>
+    <p style="margin-top:1.2rem"><a class="btn" href="#encrypt">Try the tool</a></p>
+  </div>
+  <div class="hero-card">
+    <div class="ic" aria-hidden="true">🔐</div>
+    <h2>ROT13 Cipher</h2>
+    <p style="margin:0 auto">Monoalphabetic substitution, shift of 13</p>
+    <div class="mono" style="margin-top:1rem">HELLO WORLD</div>
+    <div class="arrow">ENCRYPTED</div>
+    <div class="mono" style="color:var(--teal)">URYYB JBEYQ</div>
+  </div>
+</section>
+
+<section id="concepts">
+  <h2>Cryptography Concepts</h2>
+  <p>The three ideas this project covers.</p>
+  <div class="grid">
+    <div class="card"><h3>Encryption</h3><p>Turn readable text into ciphertext by moving each letter 13 places.</p></div>
+    <div class="card"><h3>Decryption</h3><p>Recover the original by applying the exact same rotation again.</p></div>
+    <div class="card"><h3>Cryptanalysis</h3><p>Study how and why ROT13 is broken in seconds.</p></div>
+  </div>
+</section>
+
+<section id="encrypt">
+  <h2>Encryption and Decryption Tool</h2>
+  <p>ROT13 has no secret key, so you only enter your message.</p>
+  <div class="panel">
+    <label for="msg">Enter your message</label>
+    <textarea id="msg" spellcheck="false" placeholder="Type or paste text here">Hello, World!</textarea>
+    <div class="row">
+      <button type="button" id="enc">Encrypt</button>
+      <button type="button" id="dec">Decrypt</button>
+      <button type="button" id="clr" class="alt">Clear</button>
+    </div>
+    <label for="res">Result</label>
+    <textarea id="res" readonly aria-live="polite"></textarea>
+    <p id="note" style="font-size:.9rem"></p>
+  </div>
+  <div class="alpha" aria-label="ROT13 substitution table"><table id="tbl"></table></div>
+</section>
+
+<section id="how">
+  <h2>How ROT13 Works</h2>
+  <p>ROT13 is a monoalphabetic substitution cipher and a special case of the Caesar cipher. Every letter moves 13 places forward in the alphabet. Because the alphabet has 26 letters, 13 is exactly half, so the same operation both encrypts and decrypts.</p>
+  <h3>Encryption formula</h3>
+  <div class="formula">C = (P + 13) mod 26</div>
+  <p>P is the plaintext letter (A=0 to Z=25) and C is the ciphertext letter.</p>
+  <h3>Decryption formula</h3>
+  <div class="formula">P = (C - 13 + 26) mod 26 = (C + 13) mod 26</div>
+  <p>Since 13 + 13 = 26 = 0 (mod 26), applying ROT13 twice returns the original text.</p>
+  <h3>Working example</h3>
+  <p><b>Plaintext:</b> HELLO &nbsp; <b>Shift:</b> 13 &nbsp; <b>Ciphertext:</b> URYYB</p>
+  <p>H(7)+13=20=U, E(4)+13=17=R, L(11)+13=24=Y, L=Y, O(14)+13=27 mod 26=1=B.</p>
+  <h3>Basic algorithm</h3>
+  <ol>
+    <li>Read the input text one character at a time.</li>
+    <li>If it is a letter, convert it to a number from 0 to 25.</li>
+    <li>Add 13 and take the result modulo 26.</li>
+    <li>Convert the number back to a letter, keeping upper or lower case.</li>
+    <li>Leave digits, spaces and punctuation unchanged.</li>
+  </ol>
+  <h3>Limitations</h3>
+  <ul>
+    <li>No key: the shift is always 13, so anyone who knows the method can decode it.</li>
+    <li>Only one possible key (a Caesar cipher has 25).</li>
+    <li>Each letter always maps to the same letter, so language patterns remain.</li>
+    <li>Spaces, word lengths and punctuation stay visible.</li>
+    <li>Encrypting twice gives back plaintext, so repeating it adds no strength.</li>
+  </ul>
+</section>
+
+<section id="attacks">
+  <h2>Attacks and Security Weaknesses</h2>
+  <p>Paste ciphertext below to run the attacks on it.</p>
+  <div class="panel">
+    <label for="ct">Ciphertext</label>
+    <textarea id="ct" spellcheck="false">Uryyb jbeyq, guvf vf n frperg zrffntr.</textarea>
+  </div>
+  <h3>1. Brute force attack</h3>
+  <p>Try every possible shift and read the output. A Caesar cipher has at most 25 keys. ROT13 has exactly one, so the attacker succeeds on the first correct try. The highlighted row is shift 13.</p>
+  <div class="brute" id="brute"></div>
+  <h3>2. Frequency analysis</h3>
+  <p>In English, E, T, A, O and N are the most common letters. ROT13 only relabels letters, so the ciphertext keeps the same shape. The most frequent ciphertext letter is probably E, and its distance from E gives the shift. Longer text works better.</p>
+  <div class="bars" id="bars" aria-hidden="true"></div>
+  <p id="fnote" style="font-size:.9rem"></p>
+  <h3>3. Known-plaintext attack</h3>
+  <p>If the attacker knows one pair, such as THE becoming GUR, then G - T = 13 reveals the whole key. One matching letter is enough.</p>
+  <h3>4. Pattern guessing</h3>
+  <p>Word lengths and spaces remain, so short words like GUR (THE) and NAQ (AND) are easy to spot. Online tools decode ROT13 instantly.</p>
+</section>
+
+<section id="security">
+  <h2>Countermeasures</h2>
+  <p>ROT13 cannot be hardened, because its weakness is its design. Real protection means using something stronger.</p>
+  <div class="grid">
+    <div class="card"><h3>Use a secret key</h3><p>Security should rest on a key, not on hiding the method. This is Kerckhoffs's principle.</p></div>
+    <div class="card"><h3>Hide letter patterns</h3><p>Polyalphabetic ciphers such as Vigenère, and modern ciphers, break the link between letter frequency and plaintext.</p></div>
+    <div class="card"><h3>Use modern encryption</h3><p>AES-256 with GCM mode gives confidentiality and tamper detection. ROT13 should never protect sensitive data.</p></div>
+    <div class="card"><h3>Hash passwords</h3><p>Never store passwords reversibly. Use bcrypt, scrypt or Argon2 with a salt.</p></div>
+    <div class="card"><h3>Protect keys</h3><p>Keep keys private and exchange them safely, for example through TLS.</p></div>
+  </div>
+</section>
+
+<section id="applications">
+  <h2>Real-Life Applications</h2>
+  <div class="grid">
+    <div class="card"><h3>Spoilers and puzzles</h3><p>Usenet and forums posted spoilers and punchlines in ROT13 so readers chose when to decode them.</p></div>
+    <div class="card"><h3>Geocaching hints</h3><p>Cache hints are commonly ROT13-encoded so nobody reads one by accident.</p></div>
+    <div class="card"><h3>Light obfuscation</h3><p>Hiding email addresses from simple scrapers or offensive text from casual view.</p></div>
+    <div class="card"><h3>Windows registry</h3><p>UserAssist keys store program names in ROT13, which forensic analysts decode routinely.</p></div>
+    <div class="card"><h3>Cryptography education</h3><p>The classic first example of substitution ciphers and modular arithmetic.</p></div>
+    <div class="card"><h3>Programming</h3><p>Built into Python's codecs and the Unix tr command, and available in many editors.</p></div>
+  </div>
+</section>
+
+<footer>ROT13 Cipher | Information Security Project | Student: YOUR NAME | Roll No: YOUR ROLL NO</footer>
+
+<script>
+(function(){
+"use strict";
+var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function $(i){return document.getElementById(i);}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function shift(s,n){return s.replace(/[a-z]/gi,function(c){var b=c<="Z"?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+n)%26+26)%26+b);});}
+
+// substitution table
+var r1="",r2="",i;
+for(i=0;i<26;i++){r1+="<td>"+A[i]+"</td>";r2+="<td>"+A[(i+13)%26]+"</td>";}
+$("tbl").innerHTML="<tr>"+r1+"</tr><tr>"+r2+"</tr>";
+
+// tool
+function run(label){
+  var t=$("msg").value;
+  $("res").value=shift(t,13);
+  $("note").textContent=t?label:"Type a message first.";
+}
+$("enc").addEventListener("click",function(){run("Encrypted with ROT13.");});
+$("dec").addEventListener("click",function(){run("Decrypted with ROT13. (Same operation as encrypting.)");});
+$("clr").addEventListener("click",function(){$("msg").value="";$("res").value="";$("note").textContent="";});
+run("Encrypted with ROT13.");
+
+// attack lab
+var EN=[8.2,1.5,2.8,4.3,12.7,2.2,2.0,6.1,7.0,0.15,0.77,4.0,2.4,6.7,7.5,1.9,0.095,6.0,6.3,9.1,2.8,0.98,2.4,0.15,2.0,0.074];
+function attack(){
+  var t=$("ct").value,h="",k,p,cnt=new Array(26).fill(0),tot=0;
+  for(k=0;k<26;k++){h+='<div'+(k===13?' class="win"':'')+'><span>Shift '+k+'</span><span>'+esc(shift(t,-k).slice(0,100))+'</span></div>';}
+  $("brute").innerHTML=h;
+  for(k=0;k<t.length;k++){p=A.indexOf(t[k].toUpperCase());if(p>-1){cnt[p]++;tot++;}}
+  var mx=Math.max.apply(null,cnt.concat([1])),b="";
+  for(k=0;k<26;k++){b+='<div class="bar" style="height:'+(tot?cnt[k]/mx*100:0)+'%"><span>'+A[k]+'</span></div>';}
+  $("bars").innerHTML=b;
+  if(!tot){$("fnote").textContent="Type some ciphertext to see its letter counts.";return;}
+  var top=cnt.indexOf(Math.max.apply(null,cnt)),sh=(top-4+26)%26;
+  $("fnote").textContent="Most frequent letter: "+A[top]+". If it stands for E, the shift is "+sh+(sh===13?", which is ROT13.":". Compare with the brute-force table to confirm.");
+}
+$("ct").addEventListener("input",attack);
+attack();
+})();
+</script>
+</body>
+</html>
